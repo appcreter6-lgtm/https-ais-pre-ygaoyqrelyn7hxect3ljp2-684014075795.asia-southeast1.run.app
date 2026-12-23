@@ -1,0 +1,58 @@
+name: Build Kundan Cafe & Bakery APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+
+      - name: Prepare debug keystore and Gradle wrapper
+        run: |
+          if [ -f debug.keystore.base64 ] && [ ! -f debug.keystore ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+          fi
+          chmod +x gradlew
+
+      - name: Build Debug APK
+        run: ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk Kundan-Cafe-And-Bakery.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kundan-Cafe-And-Bakery-APK
+          path: Kundan-Cafe-And-Bakery.apk
+
+      - name: Publish APK to Latest Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload latest Kundan-Cafe-And-Bakery.apk --clobber || \
+          gh release create latest Kundan-Cafe-And-Bakery.apk \
+            --target "${{ github.sha }}" \
+            --title "Kundan Cafe & Bakery Latest APK" \
+            --notes "Latest Android APK build for Kundan Cafe & Bakery." || true

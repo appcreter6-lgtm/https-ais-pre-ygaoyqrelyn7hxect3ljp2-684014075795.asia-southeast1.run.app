@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Kundan Cafe &amp; Bakery</string>
+    <string name="brand_full_name">Kundan Cafe &amp; Bakery</string>
+    <string name="tagline">Fresh Bakery Delivered To Your Door!</string>
+    <string name="store_hours_default">9 AM – 10 PM</string>
+    <string name="instagram_handle">&#64;kundan_bakers_and_cafe</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="nav_shop">Shop</string>
+    <string name="nav_orders">Orders</string>
+    <string name="nav_profile">Profile</string>
+    <string name="nav_admin">Admin</string>
+</resources>

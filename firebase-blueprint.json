@@ -1,0 +1,183 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated customer profile for Kundan Bakers & Cafe.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "displayName": { "type": "string", "description": "Customer full name." },
+        "email": { "type": "string", "description": "Customer email address." },
+        "phone": { "type": "string", "description": "Optional customer phone number." },
+        "photoUrl": { "type": "string", "description": "Optional profile avatar URL." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Authorized admin or staff account with role-based permissions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the staff member." },
+        "email": { "type": "string", "description": "Verified staff email address." },
+        "displayName": { "type": "string", "description": "Staff member display name." },
+        "role": { "type": "string", "enum": ["OWNER", "MANAGER", "STAFF"], "description": "Role tier for the admin panel." },
+        "active": { "type": "boolean", "description": "Whether the staff account is currently active." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "email", "displayName", "role", "active", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Bakery and cafe product category.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Category display name." },
+        "iconKey": { "type": "string", "description": "Client icon mapping key." },
+        "sortOrder": { "type": "integer", "description": "Display ordering index." },
+        "active": { "type": "boolean", "description": "Whether visible to customers." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["name", "iconKey", "sortOrder", "active", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Menu item sold by Kundan Bakers & Cafe.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Product name." },
+        "description": { "type": "string", "description": "Short appetizing product description." },
+        "categoryId": { "type": "string", "description": "Category document ID." },
+        "price": { "type": "number", "description": "Selling price in INR." },
+        "mrp": { "type": "number", "description": "Optional original MRP in INR." },
+        "imageUrl": { "type": "string", "description": "Optional HTTPS image URL." },
+        "unitLabel": { "type": "string", "description": "Portion label such as 500 g, 1 pc, or 300 ml." },
+        "veg": { "type": "boolean", "description": "True if vegetarian/eggless." },
+        "available": { "type": "boolean", "description": "True if available for ordering." },
+        "stockCount": { "type": "integer", "description": "Available inventory units." },
+        "featured": { "type": "boolean", "description": "True to highlight on home screen." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["name", "description", "categoryId", "price", "unitLabel", "veg", "available", "stockCount", "featured", "createdAt", "updatedAt"]
+    },
+    "DeliveryAddress": {
+      "title": "DeliveryAddress",
+      "description": "Customer saved delivery address.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "label": { "type": "string", "description": "Address label such as Home or Work." },
+        "recipientName": { "type": "string", "description": "Recipient name." },
+        "phone": { "type": "string", "description": "Contact phone number." },
+        "street": { "type": "string", "description": "House/Flat and street details." },
+        "landmark": { "type": "string", "description": "Optional nearby landmark." },
+        "city": { "type": "string", "description": "City name." },
+        "pincode": { "type": "string", "description": "Postal pincode." },
+        "defaultAddress": { "type": "boolean", "description": "True if default delivery address." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "label", "recipientName", "phone", "street", "city", "pincode", "defaultAddress", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer bakery order for delivery or store pickup.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "customerName": { "type": "string", "description": "Customer display name." },
+        "customerEmail": { "type": "string", "description": "Optional customer email." },
+        "customerPhone": { "type": "string", "description": "Optional customer phone." },
+        "items": { "type": "array", "description": "Bounded list (1-50) of ordered item maps." },
+        "subtotal": { "type": "number", "description": "Sum of line item totals in INR." },
+        "deliveryFee": { "type": "number", "description": "Delivery fee in INR (0 for pickup)." },
+        "total": { "type": "number", "description": "Order grand total in INR." },
+        "orderType": { "type": "string", "enum": ["Delivery", "Pickup"], "description": "Fulfillment method." },
+        "paymentMethod": { "type": "string", "enum": ["Cash", "UPI"], "description": "Chosen payment mode." },
+        "paymentStatus": { "type": "string", "enum": ["Pending", "Paid", "Refunded"], "description": "Payment verification status." },
+        "status": { "type": "string", "enum": ["Pending", "Accepted", "Preparing", "Out for Delivery", "Delivered", "Cancelled", "Rejected"], "description": "Current order lifecycle status." },
+        "addressSummary": { "type": "string", "description": "Formatted delivery address snapshot." },
+        "upiRef": { "type": "string", "description": "Optional customer-entered UPI reference note." },
+        "note": { "type": "string", "description": "Optional cake message or delivery instructions." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "customerName", "items", "subtotal", "deliveryFee", "total", "orderType", "paymentMethod", "paymentStatus", "status", "createdAt", "updatedAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Payment tracking record linked to an order.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "description": "Associated order document ID." },
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "amount": { "type": "number", "description": "Payment amount in INR." },
+        "method": { "type": "string", "enum": ["Cash", "UPI"], "description": "Payment method." },
+        "status": { "type": "string", "enum": ["Pending", "Paid", "Failed", "Refunded"], "description": "Admin-verified payment status." },
+        "upiRef": { "type": "string", "description": "Optional UPI transaction reference." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["orderId", "userId", "amount", "method", "status", "createdAt", "updatedAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Store operating hours, fees, contact info, and banner announcement.",
+      "type": "object",
+      "properties": {
+        "businessName": { "type": "string", "description": "Business name." },
+        "openTime": { "type": "string", "description": "Daily opening time label." },
+        "closeTime": { "type": "string", "description": "Daily closing time label." },
+        "storeOpen": { "type": "boolean", "description": "Manual open/closed switch." },
+        "deliveryFee": { "type": "number", "description": "Standard delivery fee in INR." },
+        "freeDeliveryAbove": { "type": "number", "description": "Minimum subtotal for free delivery." },
+        "upiId": { "type": "string", "description": "Store UPI ID for payments." },
+        "phone": { "type": "string", "description": "Support phone number." },
+        "address": { "type": "string", "description": "Bakery store address." },
+        "instagram": { "type": "string", "description": "Instagram handle." },
+        "announcement": { "type": "string", "description": "Banner headline message." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["businessName", "openTime", "closeTime", "storeOpen", "deliveryFee", "freeDeliveryAbove", "upiId", "phone", "address", "instagram", "announcement", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profile documents keyed by Auth UID."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Authorized admin/staff role registry keyed by Auth UID."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Store product categories managed by admins."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Bakery and cafe menu catalog managed by admins."
+    },
+    "/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/DeliveryAddress" },
+      "description": "User-owned saved delivery addresses."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders readable by owner or admin."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Order payment ledger readable by owner or admin."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Store configuration document (settings/store)."
+    }
+  }
+}
