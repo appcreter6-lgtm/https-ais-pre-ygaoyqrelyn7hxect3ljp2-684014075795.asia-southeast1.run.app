@@ -26,12 +26,20 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Accept Android SDK licenses
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+        run: |
+          if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          fi
 
       - name: Prepare debug keystore and Gradle wrapper
         run: |
-          if [ -f debug.keystore.base64 ] && [ ! -f debug.keystore ]; then
-            base64 -d debug.keystore.base64 > debug.keystore
+          if [ ! -f debug.keystore ]; then
+            if [ -f debug.keystore.base64 ]; then
+              base64 -d debug.keystore.base64 > debug.keystore
+            else
+              echo "WARNING: debug.keystore.base64 not found; generating fallback CI debug keystore (Google Sign-In requires its SHA-1 in Firebase Console)."
+              keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            fi
           fi
           chmod +x gradlew
 
@@ -54,5 +62,6 @@ jobs:
           gh release upload latest Kundan-Cafe-And-Bakery.apk --clobber || \
           gh release create latest Kundan-Cafe-And-Bakery.apk \
             --target "${{ github.sha }}" \
+            --latest \
             --title "Kundan Cafe & Bakery Latest APK" \
             --notes "Latest Android APK build for Kundan Cafe & Bakery." || true
